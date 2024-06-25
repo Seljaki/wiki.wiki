@@ -1,1 +1,64 @@
-Welcome to the wiki wiki!
+# 1. Project Summary 
+## 1.1 Purpose of the Project
+### Definition of Purpose
+   The purpose of this project is to develop a system for farmers to keep track of the fields 
+   they work on, whether for themselves or for others. This includes logging the use of machines,
+   recording their services, managing invoices for work done for other people and even providing 
+   useful income graphs to identify profit and costs easier.
+
+### User Groups and Their Needs
+Farmers:
+* Need to log the fields they have worked on.
+* Need to track the use and service of their machines.
+* Want to generate and manage invoices for jobs done for others.
+* Want to see income graphs 
+
+
+# 2. Solution Description
+## 2.1 Solution
+### Definition of the Approach
+The web application will provide an easy-to-use interface for farmers to log their daily activities,
+including the fields worked on, the machines used, and the services performed on those machines.
+It will also include features for generating invoices for work done for other people, tracking
+payment statuses and showing income graphs.
+
+# 3. Functional Requirements
+## 3.1 Key Functionalities
+### Functionality 1: Field logging 
+* Description: Allows farmers to log information about fields.
+* Requirements:
+   * Farmers can select a field from the map.
+   * Input a fields title and description.
+   * Save the logged information for future reference.
+### Functionality 2: Creating and managing invoices
+* Description: Allows farmers to create an invoice.
+* Requirements:
+    * Farmers can create a new invoice by inputting a title, description, picking a client and issuer.
+    * Can manage the invoices by editing or deleting them
+    * Save the invoices for future reference.
+### Functionality 3: Viewing invoices
+* Description: Allows farmers to view an invoice and its details.
+* Requirements:
+    * Farmers can view an invoice.
+    * Can see all the invoice details.
+    * Can see what were the costs, machines used and fields worked on.
+    * Can add said costs, machines and fields to the invoice list.
+### Functionality 4: Adding machines
+* Description: Allows farmers to log their machines.
+* Requirements:
+    * Farmers can add a new machine by inputting its title, service dates, hours, and type of machine.
+    * Can edit and delete machine data.
+    * Can view a machines services
+    * Save the logged information for future reference.
+### Functionality 5: Creating and managing a machines services
+* Description: Allows farmers to log services.
+* Requirements:
+    * Farmers can create a new service by inputting a title, note, hours and price.
+    * Can manage the services by editing or deleting them
+    * Save the services for future reference.
+
+## 3.2 System Requirements
+### Hardware:
+Any modern computer capable of running a web browser.
+### Software Environment: 
+The system will be a web application, compatible with modern web browsers (e.g., Chrome, Firefox, Safari).
