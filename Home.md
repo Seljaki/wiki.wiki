@@ -4,6 +4,7 @@ Available documentation:
 - [Server RESTful api documentation](https://github.com/Seljaki/wiki/wiki/Server-RESTful-api-documentation)
 - [TeraPis documentation](https://github.com/Seljaki/wiki/wiki/TeraPis-documentation)
 - [System administration documentation](https://github.com/Seljaki/wiki/wiki/System-administration)  
+- [Agro Majster Desktop documentation](https://github.com/Seljaki/wiki/wiki/Agro-Majster-Desktop-documentation)
 
 Available installation instructions:
 - [Node server instructions](https://github.com/Seljaki/server/blob/main/README.md)
