@@ -1,3 +1,6 @@
+
+![banner-server-seljaki](https://github.com/Seljaki/wiki/assets/76446384/cade9aca-4dbc-4b35-8b0c-83e6e098a2bc)
+
 # Project: seljaki
 # 📁 Collection: auth 
 
