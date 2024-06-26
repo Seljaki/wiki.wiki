@@ -1,6 +1,12 @@
 Welcome to the wiki of Seljaki.  
-Available pages:
+Available documentation:
 - [Project specifications](https://github.com/Seljaki/wiki/wiki/Project-specifications)
 - [Server RESTful api documentation](https://github.com/Seljaki/wiki/wiki/Server-RESTful-api-documentation)
 - [TeraPis documentation](https://github.com/Seljaki/wiki/wiki/TeraPis-documentation)
-- [System administration documentation](https://github.com/Seljaki/wiki/wiki/System-administration)
+- [System administration documentation](https://github.com/Seljaki/wiki/wiki/System-administration)  
+
+Available installation instructions:
+- [Node server instructions](https://github.com/Seljaki/server/blob/main/README.md)
+- [Web app instructions](https://github.com/Seljaki/frontend/blob/master/README.md)
+- [Agro Majster Desktop instructions](https://github.com/Seljaki/AgroMajsterDesktop/blob/master/README.md)
+- [TeraPis instructions](https://github.com/Seljaki/TeraPis/blob/master/README.md)
