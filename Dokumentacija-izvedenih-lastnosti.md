@@ -1729,3 +1729,51 @@ jobs:
       - name: Run tests
         run: ./gradlew test
 ```
+
+### Izpis v GeoJSON
+Za enostavno uporabo in testiranje smo implementirali privzeti izpis podatkov v GeoJSON-u. Za izpis uporabljamo knjižnico fasterxml json core.
+
+```kotlin
+fun convertPlotsAndWorkToGeoJson(plots: List<Plot>, works: List<Work>, outputFile: File = File("output.json")) {
+    val featureCollection = FeatureCollection(
+        "FeatureCollection",
+        features = mutableListOf()
+    )
+
+    // Add plots as GeoJSON features
+    plots.forEach { plot ->
+        val feature = Feature(
+            "Feature",
+            geometry = createPolygonGeometry(plot.coordinates),
+            properties = mapOf(
+                "name" to plot.name,
+                "type" to plot.type.toString(),
+                "area" to plot.area
+            )
+        )
+        featureCollection.features.add(feature)
+    }
+
+    // Add works as GeoJSON features (LineString for path)
+    works.forEach { work ->
+        val feature = Feature(
+            "Feature",
+            geometry = createLineStringGeometry(work.path),
+            properties = mapOf(
+                "name" to work.name,
+                "action" to work.action,
+                "plot" to work.plot,
+                "areaCovered" to work.areaCovered,
+                "averageSpeed" to work.averageSpeed,
+                "efficiency" to work.efficiency
+            )
+        )
+        featureCollection.features.add(feature)
+    }
+
+    // Convert FeatureCollection to GeoJSON string
+    val mapper = ObjectMapper()
+
+    mapper.writeValue(outputFile, featureCollection)
+}
+```
