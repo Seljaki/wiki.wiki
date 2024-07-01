@@ -163,3 +163,22 @@ export default migrateDatabse
 
 ### Kompresija podatkov
 Uporabljamo paket compression, da zmanjša velikost vrnjenih podatkov
+
+### Env variables
+Za enostavno nastavitev podatkov ob zagonu uporabljamo env variable, ki jih lahko nastaviš ob zagonu dockerja ali z ustvarjanjem .env datoteke.
+
+```js
+import postgres from 'postgres'
+import dotenv from "dotenv";
+dotenv.config();
+
+const sql = postgres({ 
+  host: process.env.PG_HOST,
+  port: process.env.PG_PORT,
+  database: process.env.PG_DB,
+  username: process.env.PG_USERNAME,
+  password: process.env.PG_PASSWORD
+})
+
+export default sql
+```
