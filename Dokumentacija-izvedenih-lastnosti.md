@@ -929,5 +929,5 @@ export function transformCordsFromEPSG4326To3794(longitude, latitude) {
 
 # Namizna aplikacija (Agro Majster Desktop Pro+)
 ## Opis
-Agro Majster Desktop Pro+ je namizna aplikacija za upravljanje podatkov za [Agro Majster rest server](https://github.com/Seljaki/server). Namenjena je za screjpanje polje iz GERK-a ter pridobitev firm s spleta.
+Agro Majster Desktop Pro+ je namizna aplikacija za upravljanje podatkov za [Agro Majster rest server](https://github.com/Seljaki/server). Namenjena je za screjpanje polje iz GERK-a ter pridobitev firm s spleta. Vključuje tudi faker podatkov, v primeru, da scraper ne deluje. Omogoča ogled in urejanje vseh podatkov na strežniku.
 ## Glavne funkcionalnosti
