@@ -1,6 +1,6 @@
 # Zaledni del (node server)
 ## Opis
-Server služi kot vmesnik med aplikacijami in vpis/izpis podatkov iz baze podatkov.
+Server služi kot vmesnik med aplikacijami in vpis/izpis podatkov iz baze podatkov. Napisan je v node-u in uporablja express in postgres.js. Za delovanje potrebuje delujočo instanco PostgresSQL-a s dodatkom PostGIS.
 ## Glavne funkcionalnosti
 ### JWT zeton
 JWT žetone uporavbljamo za avtentikacijo uporabnikov. Žeton je podan v header kot x-auth-token. Z naslednjo funkcijo in s knjižnico jsonwebtoken generiramo ter preverjamo validnost žetonov.
