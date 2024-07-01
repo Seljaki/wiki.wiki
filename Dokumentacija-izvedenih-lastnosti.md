@@ -1416,3 +1416,84 @@ suspend fun addCompany(company: Company): Boolean {
     return response.status.value in 200..299
 }
 ```
+
+### Avtomatski testi
+Za avtomatske teste uporabljamo JUnit 5. Teste imamo napisane za login funkcije.
+```kotlin
+class StoreKtTest {
+
+    @Test
+    fun storeLoginInfo() {
+        val login = LoginInfo("admin", "dsadsadhsadhasjdak", "localhost")
+        storeLoginInfo(login)
+        assertTrue(File("loginInfo.json").exists())
+    }
+
+    @Test
+    fun loadLoginInfoTest() {
+        val login = LoginInfo("admin", "dsadsadhsadhasjdak", "localhost")
+        storeLoginInfo(login)
+
+        val login2 = loadLoginInfo()
+
+        if (login2 == null)
+            assert(true)
+
+        if (login2 != null) {
+            assertTrue(login.token == login2.token)
+            assertTrue(login.username == login2.username)
+            assertTrue(login.hostname == login2.hostname)
+        }
+    }
+
+    @Test
+    fun logOutTest() {
+        val login = LoginInfo("admin", "dsadsadhsadhasjdak", "localhost")
+        storeLoginInfo(login)
+
+        logOut()
+        assertFalse(File("loginInfo.json").exists())
+    }
+}
+```
+Na strani GitHub-a imamo napisan action, ki se zažene ob pull requestu in mergu na main in dev branch.
+```yml
+name: Run tests
+
+on:
+  push:
+    branches:
+      - master
+      - dev
+  pull_request:
+    branches:
+      - master
+      - dev
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v2
+
+      - name: Setup kotlin
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew && gradle wrapper
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Run tests
+        run: ./gradlew test
+```
+
+# Lasten jezik (TeraPis)
+## Opis
+TeraPis je jezik, implementiran v kotlin za prikaz polj in dela na tem polju. Izhod jezika je datoteka tipa GeoJSON.
+## Glavne funkcionalnosti
+### 
