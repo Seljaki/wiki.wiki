@@ -66,32 +66,34 @@ Any modern computer capable of running a web browser.
 The system will be a web application, compatible with modern web browsers (e.g., Chrome, Firefox, Safari).
 
 ### Primeri Uporabe
-## 1 Odpiranje računov
-#Kaj uporabnik želi narediti?
+
+## 1. Odpiranje računov
+
+### Kaj uporabnik želi narediti?
 Odpreti račun določeni stranki.
 
-*Koraki izvedbe:
-   *Prijava v sistem.
-   *Izbrati "Dodaj račun" in vpisati podatke o računu
-   *Izbrati stranko
-   *Potrditi vnos računa
+### Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati "Dodaj račun" in vpisati podatke o računu.
+3. Izbrati stranko.
+4. Potrditi vnos računa.
 
-#Rezultat:
+### Rezultat
+Odprt račun, naslovljen na željeno stranko, kateremu lahko dodajamo storitve.
 
-Odprt račun, naslovljen na željeno stranko, kateremu lahko dodajamo službe.
+## 2. Dodajanje služb v odprt račun
 
-## 2 Dodajanje služb v odprt račun
-#Kaj uporabnik želi narediti
-Uporabik želi dodati službe v odprt račun
+### Kaj uporabnik želi narediti?
+Uporabnik želi dodati storitve v odprt račun.
 
-*Koraki izvedbe:
-  *Prijava v sistem.
-  *Izbrati pravilen odprt račun
-  *Dodati službo preko gumba "Dodaj službo"
-  *Vnos podatkov za željeno službo
-  *Potrditi vnos službe
+### Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati pravilen odprt račun.
+3. Dodati storitev preko gumba "Dodaj službo".
+4. Vnos podatkov za željeno storitev.
+5. Potrditi vnos storitve.
 
-#Rezultat:
-Račun, v katerem so želene službe, in skupna vsota stroškov vseh služb v računu
+### Rezultat
+Račun, v katerem so želene storitve, in skupna vsota stroškov vseh storitev v računu.
 
 
