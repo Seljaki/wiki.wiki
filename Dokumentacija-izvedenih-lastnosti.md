@@ -1497,7 +1497,7 @@ jobs:
 TeraPis je jezik, implementiran v kotlin za prikaz polj in dela na tem polju. Izhod jezika je datoteka tipa GeoJSON. Program je napisan v kotlinu in deluje kot intepreter, kjer mu podaš vhodno datoteko (.piss) in pot za izhodno datoteko.
 ## Glavne funkcionalnosti
 ### Leksikalni analizator
-Analizator je implementiran kot dictionary vseh ascii znakov ki predstavljajo tranzicije med stanji. Te tranzicije so ustvarjene v init bloku:
+Leksikalni analizator služi kot prepoznavnik plain texta, ki ga pretvori v zaporedje lexiconov. Lexicon vsebuje vrednost in njegov znak (npr. leksikon: variable, vrednost: "i").Analizator je implementiran kot dictionary vseh ascii znakov ki predstavljajo tranzicije med stanji. Te tranzicije so ustvarjene v init bloku:
 ```kotlin
  init {
         //SKIP
@@ -1533,3 +1533,199 @@ Pred tem še definiramo končne stanja:
 override val finalStates = setOf(4,5,7,10,11,12,13,14,15,16,17,18,22,25,30,31,42,48,52,58,62,68,77,82,87,89,90,104,117,124,128,138,149,153,159,163,165,166,167,168,169,170,190)
 ```
 
+### Sintaktični analizator
+Sintaktični analizator bere zaporedje lexiconov in preverje če je validen, po zahtevah jezika. Mi smo ga združili z semantičnim analizatorjem, zato še nam hkrati vrača AST drevo. Analizator sledi zapisani BMF strukturi.
+Primer kode:
+```kotlin
+ fun Statements(): Pair<Boolean, List<Statement>> {
+        val statements: MutableList<Statement> = mutableListOf()
+
+        while (currentToken.symbol != Symbol.EOF) {
+            val result = Statement()
+            statements.add(result.second)
+            if (!result.first)
+                return Pair(true, statements)
+        }
+
+        return Pair(true, statements)
+    }
+
+    fun Statement(): Pair<Boolean, Statement> {
+        if (currentToken.symbol == Symbol.PLOT) {
+            nextToken()
+            return PlotDefinition()
+        }
+        if (currentToken.symbol == Symbol.WORK) {
+            nextToken()
+            return WorkDefinition()
+        }
+        if (currentToken.symbol == Symbol.IF) {
+            nextToken()
+            return If()
+        }
+        if (currentToken.symbol == Symbol.VARIABLE) {
+            val name = currentToken.lexeme;
+            nextToken()
+            return VariableAssigment(name)
+        }
+        val functionResult = Function()
+        if (functionResult.first) {
+            return functionResult
+        }
+        return Pair(false, EmptyStatement())
+    }
+
+    fun PlotDefinition(): Pair<Boolean, PlotDefinitionExpr> {
+        if (currentToken.symbol == Symbol.NAME) {
+            val plot = Plot(currentToken.lexeme)
+            nextToken()
+            if (currentToken.symbol == Symbol.LCURLY) {
+                nextToken()
+                if(PlotBody(plot)) {
+                    if (currentToken.symbol == Symbol.RCURLY) {
+                        nextToken()
+                        return Pair(true, PlotDefinitionExpr(plot))
+                    }
+                }
+            }
+        }
+        throw IllegalStateException("Encountered invalid token: $currentToken")
+    }
+```
+### Semantični analizator
+Naloga semantičnega analizatorja je da iz AST drevesa lexiconov dobi ven pomen programa in izvrši potrebne funkcije, ter vrne rezultat. AST drevo gradimo sproti s preverjanjem sintakse:
+
+```kotlin
+ fun Point(): Pair<Boolean, Pair<Expr, Expr>> {
+        if (currentToken.symbol == Symbol.POINT) {
+            nextToken()
+            if (currentToken.symbol == Symbol.LPAREN) {
+                nextToken()
+                val expr1 = expr()
+                if (expr1.first) {
+                    if (currentToken.symbol == Symbol.COMMA) {
+                        nextToken()
+                        val expr2 = expr()
+                        if (expr2.first) {
+                            if (currentToken.symbol == Symbol.RPAREN) {
+                                nextToken()
+                                return Pair(true, Pair(expr1.second, expr2.second))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        throw IllegalStateException("Encountered invalid token: $currentToken")
+    }
+```
+
+Vsaka semantična fukcija je svoj razred, ki podeduje od interface-a Statement ali Expr. Te funkcije morejo vsebovati funkcijo Eval, ki sprejeme okolje in ovrednoti pomen. Primer:
+
+```kotlin
+class Assignment(val variableName: String, val expr: Expr): Statement {
+    override fun eval(plots: MutableMap<String, Plot>, works: MutableMap<String, Work>, variables: MutableMap<String, Double>) {
+        variables[variableName] = expr.eval(variables)
+    }
+}
+
+class plus(val expr1: Expr, val expr2: Expr): Expr {
+    override fun eval(variables: MutableMap<String, Double>): Double {
+        return expr1.eval(variables) + expr2.eval(variables)
+    }
+}
+
+class minus(val expr1: Expr, val expr2: Expr): Expr {
+    override fun eval(variables: MutableMap<String, Double>): Double {
+        return expr1.eval(variables) - expr2.eval(variables)
+    }
+}
+
+class times(val expr1: Expr, val expr2: Expr): Expr {
+    override fun eval(variables: MutableMap<String, Double>): Double {
+        return expr1.eval(variables) * expr2.eval(variables)
+    }
+}
+```
+
+### Avtomatski testi
+Testi so napisani za semantičnega in sintaktičnega analizatorja. Vseh testov je 20+. Razdeljeni so na good (veljavno sintakso) in bad (neveljavno sintakso). Napisano imamo GitHub action, ki zažene teste ob mergu in pull requestu na main in dev. Testi delujejo tako da odperejo vse datoteke v podanih drektorijih in preverijo rezultat funkcij.
+Primer testa sintaktičnega analizatorja:
+```kotlin
+class SemanticAnalyzerTest {
+    @Test
+    fun testGood() {
+        val dir = File("semantika_tests/good")
+        val files = dir.listFiles()
+        for (file in files) {
+            println("\nTesting file ${file.name}")
+            var result = false
+            try {
+                result = SyntaxAnalyzer(Scanner(Lexicon, file.inputStream())).parse().first
+                println("No error")
+            } catch (e: Exception) {
+                println("Error")
+                println(e)
+            }
+            println(result)
+            assertTrue(true)
+            assertTrue(result)
+        }
+
+        @Test
+        fun testBad() {
+            val dir = File("semantika_tests/bad")
+            val files = dir.listFiles()
+            for (file in files) {
+                println("\nTesting file ${file.name}")
+                var result = false
+                try {
+                    result = SyntaxAnalyzer(Scanner(Lexicon, file.inputStream())).parse().first
+                    println("No error")
+                } catch (e: Exception) {
+                    println("Error")
+                    println(e)
+                }
+                println(result)
+                assertFalse(result)
+            }
+        }
+    }
+}
+```
+
+Github action:
+```kotlin
+name: Run tests
+
+on:
+  push:
+    branches:
+      - master
+      - dev
+  pull_request:
+    branches:
+      - master
+      - dev
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v2
+
+      - name: Setup kotlin
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew && gradle wrapper
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Run tests
+        run: ./gradlew test
+```
