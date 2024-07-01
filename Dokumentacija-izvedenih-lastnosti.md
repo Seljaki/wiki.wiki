@@ -431,3 +431,71 @@ function MapPlotDetailsOverlay() {
   )
 }
 ```
+
+### Statistika/grafi
+Za priokaz podatkov uporabljamo paket recharts s prilagojenimi značkami in ima vklopljene animacije.
+
+```js
+{profitPerJob &&
+        <div style={{ display: 'flex', flexFlow:"row",justifyContent: 'center', flex:1, width: "100%" }}>
+        <PieChart width={600} height={500}>
+          <text x={300} y={40} style={{padding: 1}} textAnchor="middle" dominantBaseline="middle" fontSize="20"
+                fontWeight="bold" fill="#fff">
+           Prihodek glede na vrsto službe
+          </text>
+          <Pie
+            dataKey="totalIncome"
+            data={profitPerJob}
+            cx="50%"
+            cy="50%"
+            outerRadius={150}
+            label={renderCustomizedLabel}
+          >
+            {
+              profitPerJob.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={generateGreenShade(index, profitPerJob.length)}/>
+              ))
+            }
+          </Pie>
+          <Tooltip formatter={(value) => `${value} €`}/>
+        </PieChart>
+
+          {profitPerJob &&
+            <BarChart
+              width={500}
+              height={380}
+              data={profitPerJob}
+              stackOffset="sign"
+              margin={{
+                top: 80,
+                right: 30,
+                left: 20,
+                bottom: 5,
+              }}
+            >
+              <text x={250} y={60} textAnchor="middle" dominantBaseline="middle" fontSize="20" fontWeight="bold"
+                    fill="#fff">
+                Prihodek glede na vrsto službe
+              </text>
+              <CartesianGrid strokeDasharray="3 3"/>
+              <XAxis dataKey="name"/>
+              <YAxis/>
+              <Tooltip/>
+              <Legend/>
+              <ReferenceLine y={0} stroke="#fff"/>
+              <Bar dataKey="totalIncome" name="Prihodek" fill="#167921" stackId="stack"/>
+              <Bar dataKey="costs" name="Stroški" fill="#cc3333" stackId="stack"/>
+            </BarChart>
+          }
+        </div>
+          }
+```
+Za barve imamo napisano fuinkcijo, ki vrne barvo glede na številko bara.
+```js
+const generateGreenShade = (index, total) => {
+    const hue = index % 3 === 0 ? 120 : 60;
+    const saturation = 30 + (index / total) * 60
+    const lightness = 40 + (index / total) * 60
+    return `hsl(${hue}, ${saturation}%, ${lightness}%)`
+};
+```
