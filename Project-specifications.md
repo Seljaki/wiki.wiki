@@ -154,3 +154,20 @@ Uporabnik želi pridobiti podjetja
 ### Rezultat
 Uporabnik ima na voljo shraniti podjetja, ki so bila prodobljena, podjetje se shrani v bazo za nadaljno uporabo
 
+### 6. Dodajanje polja skozi zemljevid
+
+### Kaj uporabnik želi narediti?
+Uporabnik želi na zemljevidu izbrati polje in ga dodati v bazo
+
+### Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati "Zemljevid"
+3.1. Poiskati željeno polje po premikanju po zemljevidu
+3.2. Poiskati polje po iskanju občin
+4. Označiti "Način dodajanja"
+5. Izbrati željeno polje z desnim klikom na polje na zemljevidu
+6. Dodati Naziv in opis
+7. Izbrati "Save"
+
+### Rezultat
+Uporabnik je izbral svoje polje in ga dodal v bazo za nadaljno uporabo.
