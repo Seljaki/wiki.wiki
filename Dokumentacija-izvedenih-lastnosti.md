@@ -931,3 +931,165 @@ export function transformCordsFromEPSG4326To3794(longitude, latitude) {
 ## Opis
 Agro Majster Desktop Pro+ je namizna aplikacija za upravljanje podatkov za [Agro Majster rest server](https://github.com/Seljaki/server). Namenjena je za screjpanje polje iz GERK-a ter pridobitev firm s spleta. Vključuje tudi faker podatkov, v primeru, da scraper ne deluje. Omogoča ogled in urejanje vseh podatkov na strežniku.
 ## Glavne funkcionalnosti
+### Prijava / shranjevanje podatkov o prijavi
+Za prijavo uporabimo REST vmesnik. Po uspešni prijavi si shranimo podatke o stržniku v json datoteko.  
+Koda za shranjevanje podatkov.
+```kotlin
+@Serializable
+class LoginInfo(val username: String, val token: String, val hostname: String)
+
+fun storeLoginInfo(loginInfo: LoginInfo) {
+    val json = Json.encodeToString(loginInfo)
+    File("loginInfo.json").writeText(json)
+}
+
+fun loadLoginInfo(): LoginInfo? {
+    try {
+        val json = File("loginInfo.json").readText()
+        return Json.decodeFromString<LoginInfo>(json)
+    } catch (e: Exception) {
+        println("No login info found")
+    }
+    return null
+}
+
+fun logOut() {
+    try {
+        File("loginInfo.json").delete()
+    } catch (e: Exception) {
+        println("Error deleting file")
+    }
+}
+```
+Login funkcija:
+Za http requeste uporabljamo knjižnico ktor client.
+```kotlin
+suspend fun login(username: String, password: String): String? {
+    val client = getClient()
+    val response = client.post("/auth/login") {
+        contentType(ContentType.Application.Json)
+        setBody(
+            buildJsonObject {
+                put("username", username)
+                put("password", password)
+            }.toString()
+        )
+    }
+    if (response.status.value in 200..299) {
+        val json = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+        return json["token"]?.jsonPrimitive?.content
+    }
+    return null
+}
+```
+
+### Scraper GERK podatkov
+#### Scraper povezave do datotek
+GERK nima javno dostopnega vmesnika za pridobitev polj, ampak mesečno objavijo zip datoteko z najnovejšimi podatki.
+Zato je vedno drugačna povezava do datoteke. Naslednja funckiaj pridobi prvo povezavo:
+```kotlin
+fun scrapeGERForLink(urlToScrape: String = "https://rkg.gov.si/arhiv/GERK/"): String? {
+    var link: String? = null
+    skrape(BrowserFetcher) { // <--- pass BrowserFetcher to include rendered JS
+        request {
+            url = urlToScrape
+            timeout = 15000
+
+        }
+        response {
+            htmlDocument {
+                //println(text)
+                a {
+                    findAll {
+                        //println(eachLink)
+                        for (entry in eachLink.entries.iterator()) {
+                            if(entry.value.contains(".zip")) {
+                                link = "https://rkg.gov.si/arhiv/GERK/" + entry.value
+                                return@findAll
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return link
+}
+```
+#### Prenos GERK zip-a
+Za prenos datoteke imamo napisano funkcijo, ki prejeme povezavo do datoteke in jo asihrono prenese v temp direktorij in jo nato kopira v lokalni direktorij. Kot izhod vrne datoteko.
+```kotlin
+suspend fun downloadLatestGERKFiles(url: String): File {
+    val client = HttpClient(CIO) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = 600000
+            connectTimeoutMillis = 600000
+            socketTimeoutMillis = 600000
+        }
+    }
+    val file = File.createTempFile("GERKDATA", "index")
+
+    client.prepareGet(url).execute { httpResponse ->
+        val channel: ByteReadChannel = httpResponse.body()
+        while (!channel.isClosedForRead) {
+            val packet = channel.readRemaining(DEFAULT_BUFFER_SIZE.toLong())
+            while (!packet.isEmpty) {
+                val bytes = packet.readBytes()
+                file.appendBytes(bytes)
+                println("Received ${file.length()} bytes from ${httpResponse.contentLength()}")
+            }
+        }
+        println("A file saved to ${file.path}")
+    }
+
+    return file
+}
+```
+
+#### Iskanje polja po datoteki
+Funkcija prejeme longitude in latitude v slovenskem kordinatme sistemu, vrne pa lastnosti polja, če le obstaja.
+
+```kotlin
+fun findFeatureByCoordinates(filePath: String, lng: Double, lat: Double, onUpdateText: (String) -> Unit): SimpleFeature? {
+    val file = File(filePath)
+
+    val geometryFactory: GeometryFactory = JTSFactoryFinder.getGeometryFactory()
+    val point: Point = geometryFactory.createPoint(Coordinate(lng, lat))
+
+    if (!file.exists()) {
+        println("File does not exist")
+        onUpdateText("Datoteka ne obstaja.")
+        return null
+    }
+
+    try {
+        // Find the data store for the shapefile
+        val dataStore = FileDataStoreFinder.getDataStore(file)
+        val featureSource: SimpleFeatureSource = dataStore.featureSource
+
+        // Get the feature collection
+        val featureCollection = featureSource.features
+
+        // Iterate over the features
+        val featureIterator: SimpleFeatureIterator = featureCollection.features()
+        while (featureIterator.hasNext()) {
+            val feature: SimpleFeature = featureIterator.next()
+            val geometry: Geometry = feature.defaultGeometry as Geometry
+            if (geometry.contains(point)) {
+                println("FOUND")
+                onUpdateText("Najdeno je bilo polje: ${feature.defaultGeometry}")
+                //featureIterator.close()
+                return feature
+            }
+        }
+
+        // Close the iterator
+        featureIterator.close()
+    } catch (e: Exception) {
+        onUpdateText("Prišlo je do napake")
+        e.printStackTrace()
+    }
+    return null
+}
+```
