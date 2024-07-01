@@ -81,7 +81,22 @@ Odpreti račun določeni stranki.
 ### Rezultat
 Odprt račun, naslovljen na željeno stranko, kateremu lahko dodajamo storitve.
 
-### 2. Dodajanje služb v odprt račun
+
+### 2. Dodajanje možnih služb
+
+### Kaj uporabnik želi narediti?
+Uporabnik želi odati svojo službo med možne storitve
+
+### Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati "Službe" in "Dodaj Službo".
+3. Vnos želenih informacij o svoji službi
+4. Potrditi vnos svoje službe
+
+### Rezultat
+Služba, katero sedaj lahko izberemo in dodamo k računu.
+
+### 3. Dodajanje služb v odprt račun
 
 ### Kaj uporabnik želi narediti?
 Uporabnik želi dodati storitve v odprt račun.
@@ -95,5 +110,4 @@ Uporabnik želi dodati storitve v odprt račun.
 
 ### Rezultat
 Račun, v katerem so želene storitve, in skupna vsota stroškov vseh storitev v računu.
-
 
