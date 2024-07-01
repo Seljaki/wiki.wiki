@@ -567,3 +567,47 @@ function Routes() {
   )
 }
 ```
+
+### Videz in tema
+Kot ui knjižnico smo uporabili mui z lastno temo.
+
+Vključitev teme:
+```js
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+    <React.StrictMode>
+        <ThemeProvider theme={myTheme}>
+            <UserContextProvider>
+                <CssBaseline/>
+                <App/>
+            </UserContextProvider>
+        </ThemeProvider>
+    </React.StrictMode>
+);
+```
+Tema:
+```js
+import {createTheme} from '@mui/material/styles';
+
+const myTheme = createTheme({
+    palette: {
+        mode: 'dark',
+        primary: {
+            main: '#28b934',
+            contrastText: 'rgba(255,255,255,0.87)',
+        },
+        secondary: {
+            main: '#167921',
+            contrastText: 'rgba(255,255,255,0.87)',
+        },
+        success: {
+            main: '#00c853',
+        },
+        custom: {
+            hover: '#0E0D0D',
+        }
+    }
+})
+
+export default myTheme;
+```
