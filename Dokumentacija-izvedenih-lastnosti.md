@@ -182,3 +182,13 @@ const sql = postgres({
 
 export default sql
 ```
+### Ostale glavne funkcunalnosti
+CRUD za:
+- Podjetja
+- Uporabnike
+- Stroje
+- Servise strojev
+- Tip služb
+- Račune
+- Stroški služb
+- Službe
