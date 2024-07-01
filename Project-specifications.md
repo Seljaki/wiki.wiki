@@ -16,6 +16,8 @@ Farmers:
 
 # 2. Solution Description
 ## 2.1 Solution
+
+
 ### Definition of the Approach
 The web application will provide an easy-to-use interface for farmers to log their daily activities,
 including the fields worked on, the machines used, and the services performed on those machines.
@@ -62,3 +64,34 @@ payment statuses and showing income graphs.
 Any modern computer capable of running a web browser.
 ### Software Environment: 
 The system will be a web application, compatible with modern web browsers (e.g., Chrome, Firefox, Safari).
+
+### Primeri Uporabe
+## 1 Odpiranje računov
+#Kaj uporabnik želi narediti?
+Odpreti račun določeni stranki.
+
+*Koraki izvedbe:
+   *Prijava v sistem.
+   *Izbrati "Dodaj račun" in vpisati podatke o računu
+   *Izbrati stranko
+   *Potrditi vnos računa
+
+#Rezultat:
+
+Odprt račun, naslovljen na željeno stranko, kateremu lahko dodajamo službe.
+
+## 2 Dodajanje služb v odprt račun
+#Kaj uporabnik želi narediti
+Uporabik želi dodati službe v odprt račun
+
+*Koraki izvedbe:
+  *Prijava v sistem.
+  *Izbrati pravilen odprt račun
+  *Dodati službo preko gumba "Dodaj službo"
+  *Vnos podatkov za željeno službo
+  *Potrditi vnos službe
+
+#Rezultat:
+Račun, v katerem so želene službe, in skupna vsota stroškov vseh služb v računu
+
+
