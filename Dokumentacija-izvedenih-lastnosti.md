@@ -281,6 +281,36 @@ function MapSearchOverlay() {
 }
 ```
 
+Fetch funkcija za pridobitev občin po imenu:
+```js
+export async function searchCadastralMunicipalitiesByName(name) {
+  const data = await fetch(WFS_EUPRAVA_KN, {
+    method: 'POST',
+    body: `<wfs:GetFeature service="WFS" version="1.1.0" outputFormat="application/json" maxFeatures="20"
+    xmlns:wfs="http://www.opengis.net/wfs"
+    xmlns:ogc="http://www.opengis.net/ogc"
+    xmlns:gml="http://www.opengis.net/gml"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.opengis.net/wfs
+                        http://schemas.opengis.net/wfs/1.1.0/wfs.xsd">
+    <wfs:Query typeName="SI.GURS.KN:KATASTRSKE_OBCINE" srsName="EPSG:4326">
+        <wfs:PropertyName>KO_ID</wfs:PropertyName>
+        <wfs:PropertyName>NAZIV</wfs:PropertyName>
+        <ogc:Filter>
+        <ogc:PropertyIsLike wildCard="%" singleChar="_" escapeChar="\\" matchCase="false">
+            <ogc:PropertyName>NAZIV</ogc:PropertyName>
+            <ogc:Literal>%${name}%</ogc:Literal>
+        </ogc:PropertyIsLike>
+        </ogc:Filter>
+    </wfs:Query>
+    </wfs:GetFeature>`
+  })
+  const json = await data.json()
+  //console.log(json)
+  return json.features
+}
+```
+
 ### Dodajanje novih polj
 Ko uporabnik preklopi na način dodajanja se vključi naslednja funkcija. Ob desnem kliku na zemljevidu pošljemo lokacijo na zemljevidu na strežnik euprave.
 
@@ -364,6 +394,21 @@ function MapFieldSelection() {
       </Snackbar>
     </>
   )
+}
+```
+
+Funkcija za pridobitev polja
+```js
+export async function getPlotForCoordinates(lat, long) {
+  const data = await fetch(WFS_EUPRAVA_KN + "?" + new URLSearchParams({
+    request: "GetFeature",
+    version: "2.0.0",
+    typeName: "SI.GURS.KN:PARCELE",
+    outputFormat: "json",
+    CQL_FILTER: `INTERSECTS(GEOM, POINT (${lat} ${long}))`,
+    SRSName: "EPSG:4326"
+  }))
+  return data.json()
 }
 ```
 
@@ -610,4 +655,70 @@ const myTheme = createTheme({
 })
 
 export default myTheme;
+```
+### Lokalizacija
+Aplikacija je namenjena za slovenske uporabnike, saj podbira samo API za slovenska polja in slovenski zemljevid, zato je aplikacija povsem zapisana v slovenščiuni in so tudi nekateri paketi nastavljeni na slovenksi lokal, npr. knjižnica za prikaz datumov day.js (```dayjs.locale("sl")```).
+
+### Uporabniški context
+Za shranjevanje in globalni dostop za podatkov o prijavi uporabljamo react context in LocalStorage za shrambo podatkov.
+
+```js
+import { createContext, useState } from "react";
+import { SERVER_URL } from "../constants/http";
+
+const userInfo = { id: 0, username: "", email: ""}
+
+export const UserContext = createContext({
+  token: "",
+  user: userInfo,
+  login: async (username, password) => {},
+  logout: async () => {}
+})
+
+function UserContextProvider({children}) {
+  const [token, setToken] = useState(localStorage.getItem("token"))
+  const [user, setUser] = useState(localStorage.getItem("user")? JSON.parse(localStorage.getItem("user")) : userInfo )
+
+  async function login(username, password) {
+    const res = await fetch(SERVER_URL + "/auth/login", {
+      method: 'POST',
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        username: username,
+        password: password
+      })
+    })
+    
+    if(res.status === 200) {
+      const data = await res.json()
+      const { token, user } = data
+      setToken(token)
+      setUser(user)
+      localStorage.setItem("token", token)
+      localStorage.setItem("user", JSON.stringify(user))
+      return true
+    } else {
+      return false
+    }
+  }
+
+  async function logout() {
+    setToken(null)
+    setUser(userInfo)
+    localStorage.clear()
+  }
+
+  const value = {
+    token: token,
+    user: user,
+    login: login,
+    logout: logout
+  }
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>
+}
+
+export default UserContextProvider
 ```
