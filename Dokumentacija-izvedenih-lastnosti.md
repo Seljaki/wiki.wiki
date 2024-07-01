@@ -1494,6 +1494,42 @@ jobs:
 
 # Lasten jezik (TeraPis)
 ## Opis
-TeraPis je jezik, implementiran v kotlin za prikaz polj in dela na tem polju. Izhod jezika je datoteka tipa GeoJSON.
+TeraPis je jezik, implementiran v kotlin za prikaz polj in dela na tem polju. Izhod jezika je datoteka tipa GeoJSON. Program je napisan v kotlinu in deluje kot intepreter, kjer mu podaš vhodno datoteko (.piss) in pot za izhodno datoteko.
 ## Glavne funkcionalnosti
-### 
+### Leksikalni analizator
+Analizator je implementiran kot dictionary vseh ascii znakov ki predstavljajo tranzicije med stanji. Te tranzicije so ustvarjene v init bloku:
+```kotlin
+ init {
+        //SKIP
+        setAllTransition(1,0,32,190)
+        setAllTransition(190,0,32,190)
+        // EOF
+        setTransition(1, EOF, 159)
+        // NAME- "anything"
+        setTransition(1, '"', 2)
+        setAllTransition(2,32,126,3)
+        setAllTransition(3,32,126,3)
+        setTransition(3, '"', 4)
+        //REAL
+        setTransitionNumberRange(1,5)
+        setTransitionNumberRange(5,5)
+        setTransition(5, '.', 6)
+        setTransitionNumberRange(6,7)
+        setTransitionNumberRange(7,7)
+...
+```
+Nato še nastavimo končne simbole, da povemo analizatorju, kdaj naj sprejeme lexicon:
+```kotlin
+setSymbol(4, Symbol.NAME)
+setSymbol(159, Symbol.EOF)
+setSymbol(5, Symbol.REAL)
+setSymbol(7, Symbol.REAL)
+setSymbol(10, Symbol.TIMESTAMP)
+...
+```
+
+Pred tem še definiramo končne stanja:
+```kotlin
+override val finalStates = setOf(4,5,7,10,11,12,13,14,15,16,17,18,22,25,30,31,42,48,52,58,62,68,77,82,87,89,90,104,117,124,128,138,149,153,159,163,165,166,167,168,169,170,190)
+```
+
