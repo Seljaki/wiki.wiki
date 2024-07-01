@@ -1,4 +1,5 @@
-# Čelni del (node server)
+# Zaledni del (node server)
+## Opis
 Server služi kot vmesnik med aplikacijami in vpis/izpis podatkov iz baze podatkov.
 ## Glavne funkcionalnosti
 ### JWT zeton
@@ -192,3 +193,9 @@ CRUD za:
 - Račune
 - Stroški služb
 - Službe
+
+# Čelni del (react spletna stran)
+## Opis
+Spletna stran je namenjena kot glavni način interakcije in uporabo izdelka. Agro Majster web je spletni uporabniški vmesnik za upravljanje vašega dela na poljih, tako zase kot za druge. Pomaga vam pri spremljanju računov in storitev opreme, hkrati pa nudi informativne grafe o vašem delu.
+
+## Glavne funkcionalnosti
