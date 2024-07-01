@@ -225,7 +225,7 @@ function MapPage() {
 
 export default MapPage
 ```
-### Iskanje po občinah
+### Iskanje po občinah na zemljevidu
 Funkcija pokaže dropdown s autocompletom, ki ti sproti išče občine. Za podatke občine uporabljamo WMTS vmesnik od euprave.
 ```js
 function MapSearchOverlay() {
@@ -277,6 +277,157 @@ function MapSearchOverlay() {
         )}
       />
       </MapOverlay>
+  )
+}
+```
+
+### Dodajanje novih polj
+Ko uporabnik preklopi na način dodajanja se vključi naslednja funkcija. Ob desnem kliku na zemljevidu pošljemo lokacijo na zemljevidu na strežnik euprave.
+
+```js
+function MapFieldSelection() {
+  const [plot, setPlot] = useState(null)
+  const [title, setTitle] = useState('')
+  const [note, setNote] = useState('')
+  const [snackbarState, setSnackbarState] = useState(true)
+  const [snackbarMessage, setSnackbarMessage] = useState('')
+  const [snackbarSeverity, setSnackbarSeverity] = useState('')
+
+  const userCtx = useContext(UserContext)
+  const map = useLeafletRightClick()
+
+  async function getPlot(e) { 
+    const transformedCords = transformCordsFromEPSG4326To3794(e.latlng.lng, e.latlng.lat)
+    const plotGeoJson = await getPlotForCoordinates(transformedCords[0], transformedCords[1])
+    setPlot(plotGeoJson)
+    console.log(plotGeoJson)
+  }
+
+  async function savePlot(p) {
+    p.crs = plot.crs
+    console.log(p, title, note)
+    if(title.length < 3)
+      return
+    const { KO_ID, ST_PARCELE } = p.properties
+    const res = await fetch(SERVER_URL + '/plots', {
+      method: 'POST',
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": userCtx.token
+      },
+      body: JSON.stringify({
+        title: title,
+        note: note,
+        boundary: p.geometry,
+        plotNumber: ST_PARCELE,
+        cadastralMunicipality: KO_ID
+      })
+    })
+    if(res.status < 300) {
+      setSnackbarSeverity('success')
+      setSnackbarMessage('Success')
+    } else {
+      const data = await res.json()
+      setSnackbarSeverity('error')
+      setSnackbarMessage(data.message)
+    }
+    setSnackbarState(true)
+  }
+
+  return (
+    <>
+      <ReactLeafletRightClick onRightClick={getPlot} />
+      { plot && plot.features.map(p => <GeoJSON key={p.id} data={p} />) }
+      { plot && 
+      <MapOverlay style={{ top: 10, right: 10, padding: 1 }}>
+        <IconButton onClick={(e) => {e.stopPropagation(); setPlot(null)}}><CloseRoundedIcon fontSize="large" /></IconButton>
+        {plot.features.map(p => (
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }} key={p.id}>
+            <TextField value={title} defaultValue={p.properties.NAZIV} onChange={(e) => {setTitle(e.target.value)}} label="Naziv"/>
+            <TextField value={note} onChange={(e) => {setNote(e.target.value)}} label="Opis"/>
+            <Typography>ID katarske občine: {p.properties.KO_ID}</Typography>
+            <Typography>Št parcele: {p.properties.ST_PARCELE}</Typography>
+            <Typography>Površina: {p.properties.POVRSINA} m² / {(p.properties.POVRSINA * 0.0001).toFixed(2)} ha</Typography>
+            <Button onClick={() => {savePlot(p)}} variant="contained" sx={{flex: 1}}>Save</Button>
+          </Box>
+        ))}
+      </MapOverlay>}
+      <Snackbar open={snackbarState} autoHideDuration={5000} onClose={() => {setSnackbarState(false)}} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert
+          onClose={() => {setSnackbarState(false)}}
+          severity={snackbarSeverity}
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
+    </>
+  )
+}
+```
+
+### Prikaz in urejanje shranjenih polj
+Ob kliku na polje, se prikaže popup na zemljevidu, kjer ti izpiše podatke polja in ima možnosti brisanja ter urejanja podatkov.
+```js
+function MapPlotDetailsOverlay() {
+  const [plots, setPlots] = useState(null)
+  const [editingPlot, setEditingPlot] = useState(null)
+  const [selectedPlot, setSelectedPlot] = useState(null)
+  const { id, title, note, plotSize, plotNumber, cadastralMunicipality, archived} = selectedPlot ?? {}
+  const userCtx = useContext(UserContext)
+
+  async function deletePlot() {
+    const data = await fetch(SERVER_URL + `/plots/${id}`, {
+      method: 'DELETE',
+      headers: {
+        "x-auth-token": userCtx.token,
+      },
+    });
+    if (data.status < 300) {
+      setPlots({...plots, features: plots.features.filter(p => p.properties.id !== id)})
+      setSelectedPlot(null)
+      // TODO: doesnt update map
+    }
+  }
+
+  async function editPlot(plot) {
+    console.log(plot)
+    const data = await fetch(SERVER_URL + `/plots/${plot.id}`, {
+      method: 'PUT',
+      headers: {
+        "x-auth-token": userCtx.token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(plot)
+    });
+    if (data.status < 300) {
+      const json = await data.json();
+      setPlots({...plots, features: plots.features.map(p => p.properties.id === plot.id ? {...p, properties: json.plot} : p)})
+      setEditingPlot(null)
+      // TODO: doesnt update map
+    }
+  }
+
+  return (
+    <>
+      <DbGeoJson plots={plots} setPlots={setPlots} onFeaturePressed={(feature, plot) => {setSelectedPlot(plot)}} />
+      {editingPlot && <EditPlot plot={editingPlot} setPlot={setEditingPlot} onConfirm={() => {editPlot(editingPlot)}} onCancel={() => {setEditingPlot(null)}} />}
+      { selectedPlot &&
+        <MapOverlay style={{ top: 10, right: 10, padding: 2 }}>
+          <IconButton onClick={(e) => {e.stopPropagation(); setSelectedPlot(null)}}><CloseRoundedIcon fontSize="large" /></IconButton>
+          <Typography>Naziv: {title}</Typography>
+          <Typography>Opomba: {note}</Typography>
+          <Typography>Velikost: {plotSize}m²/{(plotSize/10000).toFixed(2)}ha</Typography>
+          <Typography>ID: {plotNumber} {cadastralMunicipality}</Typography>
+          <Typography>Je arhivirano: {archived ? 'Da' : 'Ne'}</Typography>
+          <Box display="flex" flex={1} justifyContent="center">
+            <IconButton color="primary" onClick={() => {setEditingPlot(selectedPlot)}}><EditIcon/></IconButton>
+            <IconButton color="secondary" onClick={deletePlot} ><DeleteIcon/></IconButton>
+          </Box>
+        </MapOverlay>
+      }
+    </>
   )
 }
 ```
