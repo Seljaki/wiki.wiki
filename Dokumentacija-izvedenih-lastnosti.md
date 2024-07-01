@@ -199,3 +199,84 @@ CRUD za:
 Spletna stran je namenjena kot glavni način interakcije in uporabo izdelka. Agro Majster web je spletni uporabniški vmesnik za upravljanje vašega dela na poljih, tako zase kot za druge. Pomaga vam pri spremljanju računov in storitev opreme, hkrati pa nudi informativne grafe o vašem delu.
 
 ## Glavne funkcionalnosti
+### Prikaz na mapi
+Za prikaz zemljevida uporabljamo paket react-leaflet in slovenski WMFS api za katografski prikaz slovenije. 
+
+```js
+import { useState } from "react";
+import GerkMap from "../components/map/GerkMap"
+import MapFieldSelection from "../components/map/MapFieldSelection";
+import MapSearchOverlay from "../components/map/MapSearchOverlay";
+import MapEditingToggle from "../components/map/MapEditingToggle";
+import MapPlotDetailsOverlay from "../components/map/MapPlotDetailsOverlay";
+
+function MapPage() {
+  const [isEditing, setIsEditing] = useState(false)
+
+  return (
+    <GerkMap isEditing={isEditing}>
+      { isEditing && <MapFieldSelection /> }
+      { !isEditing &&  <MapPlotDetailsOverlay />}
+      <MapEditingToggle checked={isEditing} setChecked={setIsEditing} />
+      <MapSearchOverlay />
+    </GerkMap>
+  )
+}
+
+export default MapPage
+```
+### Iskanje po občinah
+Funkcija pokaže dropdown s autocompletom, ki ti sproti išče občine. Za podatke občine uporabljamo WMTS vmesnik od euprave.
+```js
+function MapSearchOverlay() {
+  const [mapSearch, setMapSearch] = useState('')
+  const [selectedMunicipality, setSelectedMunicipality] = useState(null)
+  const [municipalities, setMunicipalities] = useState([])
+  const map = useMap()
+
+  useEffect(() => {
+    async function setMan() {
+      setMunicipalities(await searchCadastralMunicipalitiesByName(mapSearch))
+    }
+    setMan()
+  }, [mapSearch])
+
+  useEffect(() => {
+    if(!selectedMunicipality)
+      return
+    console.log("Bounds: " + selectedMunicipality.bbox[0], selectedMunicipality.bbox[1])
+    map.fitBounds([[selectedMunicipality.bbox[1], selectedMunicipality.bbox[0]], [selectedMunicipality.bbox[3], selectedMunicipality.bbox[2]]])
+  }, [selectedMunicipality])
+
+  return (
+    <MapOverlay style={{ top: 10, left: 100, padding: 1 }}>
+      <Autocomplete
+        freeSolo
+        onChange={(event, newValue) => {
+          let mun = municipalities.find(m => m.properties.NAZIV.toLowerCase() === newValue.toLowerCase())
+          if(!mun)
+            mun = municipalities.find(m => m.properties.NAZIV.toLowerCase().includes(newValue.toLowerCase()))
+          console.log(mun)
+          if(mun)
+            setSelectedMunicipality(mun)
+        }}
+        disableClearable
+        options={municipalities.map((municipality) => municipality.properties.NAZIV)}
+        renderInput={(params) => (
+          <TextField
+            sx={{width: 400}}
+            {...params}
+            label="Išči"
+            value={mapSearch}
+            onChange={(e) => setMapSearch(e.target.value)}   
+            InputProps={{
+              ...params.InputProps,
+              type: 'search',
+            }}
+          />
+        )}
+      />
+      </MapOverlay>
+  )
+}
+```
