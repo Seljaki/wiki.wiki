@@ -85,7 +85,7 @@ Odprt račun, naslovljen na željeno stranko, kateremu lahko dodajamo storitve.
 ### 2. Dodajanje možnih služb
 
 ### Kaj uporabnik želi narediti?
-Uporabnik želi odati svojo službo med možne storitve
+Uporabnik želi odati svojo službo med možne storitve.
 
 ### Koraki izvedbe:
 1. Prijava v sistem.
@@ -115,7 +115,7 @@ Račun, v katerem so želene storitve, in skupna vsota stroškov vseh storitev v
 ### 4. Pridobiti polja in jih shraniti v bazo
 
 ### Kaj uporabnik želi narediti?
-Uporabnik želi pridobiti polja
+Uporabnik želi pridobiti polja.
 
 ### Koraki izvedbe:
 1. Prijava v sistem.
@@ -133,7 +133,7 @@ Uporabnik pridobi željeno polje iz GERK-a in ga shrani v bazo, za uporabo po po
 ### 5. Pridobiti podjetja in jih shraniti v bazo
 
 ### Kaj uporabnik želi narediti?
-Uporabnik želi pridobiti podjetja
+Uporabnik želi pridobiti podjetja.
 
 ### 1) Koraki izvedbe:
 1. Prijava v sistem.
@@ -152,12 +152,12 @@ Uporabnik želi pridobiti podjetja
 6. Izbira "+" ob pridobljenem podjetju, da se shrani v bazo 
 
 ### Rezultat
-Uporabnik ima na voljo shraniti podjetja, ki so bila prodobljena, podjetje se shrani v bazo za nadaljno uporabo
+Uporabnik ima na voljo shraniti podjetja, ki so bila prodobljena, podjetje se shrani v bazo za nadaljno uporabo.
 
 ### 6. Dodajanje polja skozi zemljevid
 
 ### Kaj uporabnik želi narediti?
-Uporabnik želi na zemljevidu izbrati polje in ga dodati v bazo
+Uporabnik želi na zemljevidu izbrati polje in ga dodati v bazo.
 
 ### Koraki izvedbe:
 1. Prijava v sistem.
