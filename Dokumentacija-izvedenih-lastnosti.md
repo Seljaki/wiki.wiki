@@ -1093,3 +1093,206 @@ fun findFeatureByCoordinates(filePath: String, lng: Double, lat: Double, onUpdat
     return null
 }
 ```
+
+### Scraper firm
+Podatke screjpamo s spletnih straneh bizi in CompanyWall. Funkciji prejemeta url in vrneta object Company. Za scrapanje podatkov uporabljamo paket scrape.it
+
+```kotlin
+fun scrapeCompanyWallPage(urlToScrape: String): Company {
+    val company: Company = skrape(BrowserFetcher) { // <--- pass BrowserFetcher to include rendered JS
+        request {
+            url = urlToScrape
+            timeout = 15000
+        }
+        extractIt<Company> {c ->
+            htmlDocument {
+                div {
+                    withAttribute = "itemtype" to "http://schema.org/Organization"
+                    findFirst {
+                        // name
+                        c.name = text
+                    }
+                }
+                "small" {
+                    withAttribute = "itemtype" to "http://schema.org/PostalAddress"
+                    findFirst {
+                        // address
+                        c.address = text.replace(" ,", ",")
+                    }
+                }
+                span {
+                    withAttribute = "itemprop" to "vatID"
+                    findFirst {
+                        // davčna
+                        c.taxNumber = text.replace(" ", "")
+                    }
+                }
+                div {
+                    withClass = "contact-summary"
+                    findFirst {
+                        val emailMatch = emailRegex.find(text)
+                        if (emailMatch != null) {
+                            // email
+                            c.email = emailMatch.value
+                        }
+                    }
+                }
+                div {
+                    withClass = "bank-account-container"
+                    findFirst {
+                        val ibanMatch = ibanRegex.find(text)
+                        if (ibanMatch != null) {
+                            // iban
+                            c.iban = ibanMatch.value
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return company
+}
+
+fun scrapeBiziPage(urlToScrape: String): Company {
+    val company: Company = skrape(BrowserFetcher) { // <--- pass BrowserFetcher to include rendered JS
+        request {
+            url = urlToScrape
+            timeout = 15000
+        }
+        extractIt<Company> {c ->
+            htmlDocument {
+                div {
+                    withClass = "b-title"
+                    findFirst {
+                        // name
+                        c.name = text
+                    }
+                }
+                div {
+                    withClass = "b-contacts"
+                    findFirst {
+                        a {
+                            withClass = "i-ostalo-lokacija"
+                            findFirst {
+                                c.address = text
+                            }
+                        }
+                        try {
+                            a {
+                                withClass = "i-ostalo-telefon"
+                                findFirst {
+                                    c.phone = text
+                                }
+                            }
+                        } catch (e: Exception) {
+                            println("Phone not found")
+                        }
+                        try {
+                            a {
+                                withClass = "i-orodja-ovojnice"
+                                findFirst {
+                                    // email
+                                    c.email = text
+                                }
+                            }
+                        } catch (e: Exception) {
+                            println("Email not found")
+                        }
+                    }
+                }
+                div {
+                    withClass = "b-box" and "col-12" and "col-md-6" and "col-xl-4"
+                    findFirst {
+                        val isTaxpayer = text.contains("Zavezanec za DDV: Da")
+                        c.isTaxpayer = isTaxpayer
+                        if(isTaxpayer) {
+                            val match = "(SI\\d+)".toRegex().find(text)
+                            if (match != null) {
+                                // davčna
+                                c.taxNumber = match.value
+                            }
+                        }
+                    }
+                }
+                val ibanMatch = ibanRegex.find(text)
+                if (ibanMatch != null) {
+                    // iban
+                    c.iban = ibanMatch.value
+                }
+            }
+        }
+    }
+
+    return company
+}
+```
+
+### Generator podatkov
+Za generiranje podatkov uporabljamo kotlin faker z iban addonom.
+Fejkamo naslednje podatke:
+- Podjetja
+- Račune
+- Službe
+
+Primer generatorja podjetij:
+```kotlin
+fun fakeDataCompany(
+  quantity: Int,
+  selectedOptionTaxpayer: String,
+  selectedOptionIssuer: String,
+  scope: CoroutineScope,
+  setErrorText: (String) -> Unit,
+  setErrorTextColor: (Color) -> Unit
+) {
+  repeat(quantity) {
+
+    var taxpayerStatus = false
+    if (selectedOptionTaxpayer == "oboje" || selectedOptionTaxpayer == "ja") {
+      if(faker.random.nextBoolean() || selectedOptionTaxpayer == "ja")
+        taxpayerStatus = true
+    }
+
+    var issuerStatus = false
+    if (selectedOptionIssuer == "oboje" || selectedOptionIssuer == "ja") {
+      if(faker.random.nextBoolean() || selectedOptionIssuer == "ja")
+        issuerStatus = true
+    }
+    val newCompany: Company
+    if (taxpayerStatus) {
+      newCompany = Company(
+        id = 0,
+        name = faker.company.name(),
+        address = faker.address.fullAddress(),
+        phone = faker.phoneNumber.cellPhone.number(),
+        taxNumber = generateTax(),
+        iban = Iban.random(CountryCode.SI).toString(),
+        email = faker.internet.email(),
+        isTaxpayer = true,
+        defaultIssuer = issuerStatus,
+      )
+    } else
+      newCompany = Company(
+        id = 0,
+        name = faker.name.firstName() + " " + faker.name.lastName(),
+        address = faker.address.fullAddress(),
+        isTaxpayer = false,
+        defaultIssuer = issuerStatus,
+      )
+    println("Company added successfully: $newCompany")
+
+    scope.launch {
+      val success = addCompany(newCompany)
+      if (success) {
+        setErrorText("podjetje uspešno dodano")
+        setErrorTextColor(Color.Blue)
+        println("Company added successfully: $newCompany")
+      } else {
+        setErrorText("podjetja ni bilo mogoče dodati")
+        setErrorTextColor(Color.Red)
+        println("Failed to add Company: $newCompany")
+      }
+    }
+  }
+}
+```
