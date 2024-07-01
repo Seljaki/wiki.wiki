@@ -116,7 +116,7 @@ JOIN
 GROUP BY 
     iy.joining_year;`
 }
-˙˙˙
+```
 ### Avtomatska migracija podatkovne baze
 Uporabili smo paket postgres-shift, ki nam omogoča avtomatsko migracijo baze ob prvem zagonu. Migracija deluje tako da gre po vrsti in zažene vsaki index.sql v oštevilčenih direktorijih znotraj db.
 
@@ -160,3 +160,6 @@ async function migrateDatabse() {
 
 export default migrateDatabse
 ```
+
+### Kompresija podatkov
+Uporabljamo paket compression, da zmanjša velikost vrnjenih podatkov
