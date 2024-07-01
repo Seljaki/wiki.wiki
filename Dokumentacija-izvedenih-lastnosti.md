@@ -51,3 +51,32 @@ export async function requiresLogin(req, res, next) {
   }
 }
 ```
+
+### GeoQuery & GeoJson
+Imamo možnost iskanje polj po "border box-u", kjer podaš vse 4 kordinate, ki predstavljajo škatlo in ti strežnik vrne vse polja v tistem območju v GeoJson zapisu.
+
+```js
+export async function getAllPlotsAsGeoJson(req, res) {
+  try {
+    const { xmin, ymin, xmax, ymax, inputSrid = 3794, outputSrid = 3794 } = req.body 
+
+    // TODO: FIX transform, doesnt accept template literals
+    const plots = await sql`SELECT st_asgeojson(ST_Transform(boundary, 4326)) as plot, row_to_json(plots.*) AS "plotDetails" FROM plots 
+    ${xmin ? sql`WHERE st_contains(st_transform(st_makeenvelope(${xmin},${ymin},${xmax},${ymax}, ${inputSrid}), 3794), boundary);` : sql``} `;
+    const plotsGeoJson = {
+      type: "FeatureCollection",
+      features: [],
+    }
+
+    plots.forEach(p => {
+      //console.log(p)
+      plotsGeoJson.features.push({ type: "Feature", geometry: JSON.parse(p.plot), properties: p.plotDetails})
+    })
+
+    res.status(StatusCodes.OK).json({ plots: plotsGeoJson })
+  } catch (err) {
+    console.error(err.message)
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: err.message})
+  }
+}
+```
