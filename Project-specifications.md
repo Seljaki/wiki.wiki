@@ -111,3 +111,46 @@ Uporabnik želi dodati storitve v odprt račun.
 ### Rezultat
 Račun, v katerem so želene storitve, in skupna vsota stroškov vseh storitev v računu.
 
+
+### 4. Pridobiti polja in jih shraniti v bazo
+
+### Kaj uporabnik želi narediti?
+Uporabnik želi pridobiti polja
+
+### Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati "Scraper"
+3. Izbrati "Pridobi polja"
+4. Izbrati "Pridobi z "GERK-a"
+5. Izbrati "Poišči polje" in počakati, da se podatki naložijo
+6. Vpisati longitudo in latitudo, ter izbrati "Poišči polje"
+7. Izbrati "Shrani v Bazo"
+
+### Rezultat
+Uporabnik pridobi željeno polje iz GERK-a in ga shrani v bazo, za uporabo po potrebi.
+
+
+### 5. Pridobiti podjetja in jih shraniti v bazo
+
+### Kaj uporabnik želi narediti?
+Uporabnik želi pridobiti podjetja
+
+### 1) Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati "Scraper"
+3. Izbrati "Pridobi podjetja Bizi"
+4. Nastavi število željenih polj
+5. Izbrati začni
+6. Izbira "+" ob pridobljenem podjetju, da se shrani v bazo 
+
+### 2) Koraki izvedbe:
+1. Prijava v sistem.
+2. Izbrati "Scraper"
+3. Izbrati "Pridobi podjetja CompanyWall"
+4. Nastavi število željenih polj
+5. Izbrati začni
+6. Izbira "+" ob pridobljenem podjetju, da se shrani v bazo 
+
+### Rezultat
+Uporabnik ima na voljo shraniti podjetja, ki so bila prodobljena, podjetje se shrani v bazo za nadaljno uporabo
+
