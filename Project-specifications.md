@@ -65,9 +65,9 @@ Any modern computer capable of running a web browser.
 ### Software Environment: 
 The system will be a web application, compatible with modern web browsers (e.g., Chrome, Firefox, Safari).
 
-### Primeri Uporabe
+## Primeri Uporabe
 
-## 1. Odpiranje računov
+### 1. Odpiranje računov
 
 ### Kaj uporabnik želi narediti?
 Odpreti račun določeni stranki.
@@ -81,7 +81,7 @@ Odpreti račun določeni stranki.
 ### Rezultat
 Odprt račun, naslovljen na željeno stranko, kateremu lahko dodajamo storitve.
 
-## 2. Dodajanje služb v odprt račun
+### 2. Dodajanje služb v odprt račun
 
 ### Kaj uporabnik želi narediti?
 Uporabnik želi dodati storitve v odprt račun.
